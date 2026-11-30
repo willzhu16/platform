@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.2](https://github.com/willzhu16/platform/compare/v1.16.1...v1.16.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **templates:** start release.yml only by dispatch ([#120](https://github.com/willzhu16/platform/issues/120)) ([e926809](https://github.com/willzhu16/platform/commit/e9268097e38f84e71326218f7417987624a5fb35))
+
 ## [1.16.1](https://github.com/willzhu16/platform/compare/v1.16.0...v1.16.1) (2026-11-06)
 
 
