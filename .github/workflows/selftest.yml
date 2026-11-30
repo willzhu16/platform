@@ -269,6 +269,37 @@ jobs:
             updated*) ;;
             *) echo "::error::syncing $previous to this commit did not apply cleanly: $result"; exit 1 ;;
           esac
+      - name: Sync the release before last to the last one, with v1 on it
+        # What every real weekly sync does: its target is the release v1 points at, so v1 and
+        # canary share that commit. copier read it as version "1" and refused each sync as a
+        # downgrade from 2026-11-02, while the step above passed, because the release it starts
+        # from read as "1" too.
+        env:
+          TEMPLATE: ${{ matrix.template }}
+        run: |
+          # shellcheck source=/dev/null
+          . scripts/lib.sh
+          newest="$(git tag --list 'v*' | newest_release_tag)"
+          before="$(git tag --list 'v*' | { grep -vx "$newest" || true; } | newest_release_tag)"
+          if [ -z "$before" ]; then
+            echo "::error::need two vX.Y.Z tags to sync one release to the next"
+            exit 1
+          fi
+          source="$RUNNER_TEMP/platform-src" repo="$RUNNER_TEMP/release-sync"
+          git -C "$source" tag -f v1 "$newest"
+          git -C "$source" tag -f canary "$newest"
+          uvx --from copier copier copy --quiet --defaults --vcs-ref "$before" \
+            --data-file "$RUNNER_TEMP/answers.yml" "$source" "$repo"
+          pin_template_commit "$repo/.copier-answers.yml" "$before"
+          git -C "$repo" init -q
+          git -C "$repo" add -A
+          git -C "$repo" -c user.name=selftest -c user.email=selftest@invalid commit -qm render
+          result="$(bash scripts/template-sync.sh "$newest" "$repo")"
+          echo "$result"
+          case "$result" in
+            updated*) ;;
+            *) echo "::error::syncing $before to $newest with v1 on it failed: $result"; exit 1 ;;
+          esac
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: matrix.template == 'cf-worker-app'
         with:

@@ -49,6 +49,52 @@ template_sync_copier() { # $@=copier arguments, run inside the repo
   uvx --from copier copier "$@"
 }
 
+# The URL copier fetches the template from: `_src_path` with copier's `gh:` shorthand expanded
+# the way copier expands it. A full URL or a local path is used as written.
+template_sync_source() { # $1=repo dir
+  local source
+  source="$(awk '/^_src_path:/ {
+    sub(/^_src_path:[[:space:]]*/, ""); gsub(/["'\'']/, ""); print; exit }' "$1/.copier-answers.yml")"
+  case "$source" in
+    gh:*)
+      source="${source#gh:}"
+      source="https://github.com/${source#/}"
+      source="${source%.git}.git"
+      ;;
+  esac
+  printf '%s\n' "$source"
+}
+
+# A bare copy of the template repo at $1 that keeps only vX.Y.Z tags. copier names a template
+# version after the nearest tag shaped like one, and the moving `v1` sits on the very release a
+# sync targets, so copier read "1" and refused every update as a downgrade from the recorded
+# release (canary-worker, each week from 2026-11-02 to 2026-11-23).
+template_sync_release_only_copy() { # $1=source URL, $2=destination
+  git clone --quiet --bare "$1" "$2" || return 1
+  git -C "$2" for-each-ref --format='delete %(refname)' refs/tags |
+    { grep -vE ' refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | git -C "$2" update-ref --stdin
+}
+
+# copier update against that copy. A URL rewrite set for this one process sends copier's fetch
+# there, and a private cache keeps copier from reusing a mirror that still has `v1`. The answers
+# file stays as it is, because copier refuses to update a repo with uncommitted changes.
+template_sync_update() { # $1=repo dir, $2=target ref
+  local source scratch status
+  source="$(template_sync_source "$1")"
+  scratch="$(mktemp -d)"
+  if template_sync_release_only_copy "$source" "$scratch/template.git"; then
+    (cd "$1" && export COPIER_CACHE_DIR="$scratch/cache" GIT_CONFIG_COUNT=1 \
+      GIT_CONFIG_KEY_0="url.$scratch/template.git.insteadOf" GIT_CONFIG_VALUE_0="$source" &&
+      template_sync_copier update --defaults --vcs-ref "$2" --conflict inline) >&2
+    status=$?
+  else
+    echo "could not copy the template from $source" >&2
+    status=1
+  fi
+  rm -rf "$scratch"
+  return "$status"
+}
+
 template_sync_refresh_lockfiles() { # $1=repo dir
   local changed
   changed="$(git -C "$1" status --porcelain | cut -c4-)"
@@ -74,8 +120,7 @@ template_sync_main() {
     printf 'current %s\n' "$ref"
     return 0
   fi
-  (cd "$root" && template_sync_copier update --defaults --vcs-ref "$ref" --conflict inline) >&2 \
-    || return 1
+  template_sync_update "$root" "$ref" || return 1
   pin_template_commit "$root/.copier-answers.yml" "$ref"
   local conflicts
   conflicts="$(template_sync_conflicts "$root")"
