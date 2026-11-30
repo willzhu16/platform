@@ -1226,6 +1226,16 @@ PY
 # shellcheck source=scripts/template-sync.sh
 . "$SCRIPT_DIR/template-sync.sh"
 
+# The template repo the fixtures below record as their source. The sync copies it before copier
+# runs, so it is local to keep these tests offline. Tagged as platform is: two releases, with the
+# moving v1 and canary and a stray non-release tag on the newer one.
+TSYNC_TEMPLATE="$TMP/tsync-template"
+git init -q "$TSYNC_TEMPLATE"
+git -C "$TSYNC_TEMPLATE" -c user.name=t -c user.email=t@invalid commit -q --allow-empty -m one
+git -C "$TSYNC_TEMPLATE" tag v1.7.0
+git -C "$TSYNC_TEMPLATE" -c user.name=t -c user.email=t@invalid commit -q --allow-empty -m two
+for tag in v1.14.1 v1 canary platform-v1.1.0; do git -C "$TSYNC_TEMPLATE" tag "$tag"; done
+
 # A committed repo that records template version $2, holding the given files.
 tsync_fixture() { # $1=name, $2=recorded _commit, $3...=relative-path:content
   local name="$1" recorded="$2"; shift 2
@@ -1233,7 +1243,7 @@ tsync_fixture() { # $1=name, $2=recorded _commit, $3...=relative-path:content
   rm -rf "$root"
   mkdir -p "$root"
   git -C "$root" init -q
-  printf '_commit: %s\n_src_path: gh:willzhu16/platform\n' "$recorded" >"$root/.copier-answers.yml"
+  printf '_commit: %s\n_src_path: %s\n' "$recorded" "$TSYNC_TEMPLATE" >"$root/.copier-answers.yml"
   local pair path
   for pair in "$@"; do
     path="$root/${pair%%:*}"
@@ -1261,6 +1271,17 @@ copier_conflicts() {
 copier_rejects() { printf 'hunk\n' >ci.yml.rej; }
 copier_marks_run() { touch .copier-ran; }
 copier_fails() { return 1; }
+# Records the tags a fetch of the recorded template returns, as copier's own fetch would see them.
+copier_lists_tags() {
+  git ls-remote --tags "$TSYNC_TEMPLATE" | awk '{ sub(/^refs\/tags\//, "", $2); print $2 }' |
+    sort | paste -sd ' ' >"$TMP/tsync-seen-tags"
+}
+# template_sync_source on an answers file whose _src_path is $1, written as given.
+tsync_source() {
+  mkdir -p "$TMP/tsync-source"
+  printf '_src_path: %s\n' "$1" >"$TMP/tsync-source/.copier-answers.yml"
+  template_sync_source "$TMP/tsync-source"
+}
 # What copier did in CI on 2026-10-29: asked for a release, it recorded a moving tag instead.
 copier_records_canary() { sed -i 's/^_commit: .*/_commit: canary/' .copier-answers.yml; }
 
@@ -1325,6 +1346,26 @@ check 'files copier left conflict markers in are reported by name' \
 check 'a .rej file copier left is reported as a conflict' \
   'conflicts v1.7.0 -> v1.14.1: ci.yml.rej' \
   "$(tsync_with copier_rejects v1.14.1 "$(tsync_fixture rejected v1.7.0 'ci.yml:on: push')")"
+
+# Regression: copier names a template version after the nearest version-shaped tag. v1 sits on
+# the release a sync targets, so copier read "1" there and refused every real sync as a
+# downgrade from the recorded release.
+check 'copier fetches a copy of the template that holds only release tags' \
+  'v1.14.1 v1.7.0' \
+  "$(tsync_with copier_lists_tags v1.14.1 "$(tsync_fixture tags v1.7.0 'README.md:v1')" >/dev/null &&
+     cat "$TMP/tsync-seen-tags")"
+
+check 'a template that cannot be copied fails the sync before copier runs' \
+  'failed|not run' \
+  "$(root="$(tsync_fixture unreachable v1.7.0 'README.md:v1')" &&
+     printf '_commit: v1.7.0\n_src_path: %s\n' "$TMP/no-such-template" >"$root/.copier-answers.yml" &&
+     printf '%s|%s' "$(tsync_with copier_marks_run v1.14.1 "$root" && echo updated || echo failed)" \
+       "$([ -e "$root/.copier-ran" ] && echo ran || echo 'not run')")"
+
+check 'a gh: source expands to the URL copier fetches; a path is used as written' \
+  'https://github.com/willzhu16/platform.git|https://github.com/o/r.git|/srv/template' \
+  "$(printf '%s|%s|%s' "$(tsync_source gh:willzhu16/platform)" "$(tsync_source "'gh:/o/r.git'")" \
+     "$(tsync_source /srv/template)")"
 
 check 'a release is pinned over the moving tag copier recorded' \
   '_commit: v1.15.0' \
