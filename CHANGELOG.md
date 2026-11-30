@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.3](https://github.com/willzhu16/platform/compare/v1.16.2...v1.16.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **templates:** let the template sync pass the moving v1 tag ([#128](https://github.com/willzhu16/platform/issues/128)) ([5a40df1](https://github.com/willzhu16/platform/commit/5a40df1e511170a7ddaff3b4ea88a3d90d3641ab))
+
 ## [1.16.2](https://github.com/willzhu16/platform/compare/v1.16.1...v1.16.2) (2026-11-30)
 
 
