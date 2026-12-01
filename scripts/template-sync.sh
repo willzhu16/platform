@@ -95,6 +95,17 @@ template_sync_update() { # $1=repo dir, $2=target ref
   return "$status"
 }
 
+# copier leaves each file it could not merge unmerged in git's index, and git refuses to switch
+# branches over that, so the sync PR step failed at `git checkout -B` the first time a sync got
+# this far (canary-worker, 2026-12-01). Recording the files as they are, markers included, lets
+# the PR carry the markers to whoever resolves them.
+template_sync_record_unmerged() { # $1=repo dir
+  local file
+  while IFS= read -r -d '' file; do
+    git -C "$1" add -- "$file"
+  done < <(git -C "$1" diff --name-only --diff-filter=U -z)
+}
+
 template_sync_refresh_lockfiles() { # $1=repo dir
   local changed
   changed="$(git -C "$1" status --porcelain | cut -c4-)"
@@ -125,6 +136,7 @@ template_sync_main() {
   local conflicts
   conflicts="$(template_sync_conflicts "$root")"
   if [ -n "$conflicts" ]; then
+    template_sync_record_unmerged "$root"
     printf 'conflicts %s -> %s: %s\n' "$recorded" "$ref" "$(paste -sd ' ' <<<"$conflicts")"
     return 0
   fi
