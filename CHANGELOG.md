@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.16.4](https://github.com/willzhu16/platform/compare/v1.16.3...v1.16.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **templates:** update dependency @cloudflare/workers-types to v5 ([#131](https://github.com/willzhu16/platform/issues/131)) ([7354604](https://github.com/willzhu16/platform/commit/73546049af4fde40fa5fa692913f3f30a1a80a7b))
+* **templates:** update dependency pnpm to v12 ([#133](https://github.com/willzhu16/platform/issues/133)) ([60d44cd](https://github.com/willzhu16/platform/commit/60d44cdecb557a8739b13da3336714b3bd07a660))
+* **templates:** update template non-major dependencies ([#130](https://github.com/willzhu16/platform/issues/130)) ([f56cce6](https://github.com/willzhu16/platform/commit/f56cce6fa4f32e20f6d0f1d64325cc9c40a6ee27))
+* **templates:** update vitest monorepo to v5 ([#134](https://github.com/willzhu16/platform/issues/134)) ([a1603b8](https://github.com/willzhu16/platform/commit/a1603b85969a523308f0024bb9104d91752433aa))
+
 ## [1.16.3](https://github.com/willzhu16/platform/compare/v1.16.2...v1.16.3) (2026-11-30)
 
 
