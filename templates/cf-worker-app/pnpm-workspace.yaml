@@ -16,3 +16,8 @@ overrides:
   # calls only Minimatch#match, #negate, #hasMagic and minimatch(), none of which 11.0 removed.
   # Drop this once a Stryker release accepts minimatch 11.
   minimatch: 11.0.9
+  # ws below 8.23.0 carries GHSA-37g9-w4hg-h9qr (memory exhaustion through unbounded pong
+  # replies) and reaches a project through wrangler -> miniflare, which pins 8.21.0 exactly, so
+  # no wrangler update lifts it. 8.23 is a minor release of the same major. Drop this once a
+  # miniflare release asks for 8.23.0 or later.
+  ws: 8.23.1
