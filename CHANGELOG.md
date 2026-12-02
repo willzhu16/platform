@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.5](https://github.com/willzhu16/platform/compare/v1.16.4...v1.16.5) (2026-12-02)
+
+
+### Bug Fixes
+
+* **templates:** let a conflicted template sync open its PR ([#135](https://github.com/willzhu16/platform/issues/135)) ([5e7de66](https://github.com/willzhu16/platform/commit/5e7de6677903e0d15457332cd931348556b08aa5))
+* **templates:** override ws to 8.23.1 for GHSA-37g9-w4hg-h9qr ([#136](https://github.com/willzhu16/platform/issues/136)) ([b8b56be](https://github.com/willzhu16/platform/commit/b8b56bed020388894a1da0f543c9f531fd13dd43))
+
 ## [1.16.4](https://github.com/willzhu16/platform/compare/v1.16.3...v1.16.4) (2026-12-01)
 
 
