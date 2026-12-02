@@ -1282,6 +1282,18 @@ tsync_source() {
   printf '_src_path: %s\n' "$1" >"$TMP/tsync-source/.copier-answers.yml"
   template_sync_source "$TMP/tsync-source"
 }
+# What copier does with a file it cannot merge: markers in the file, and the file left unmerged
+# in git's index (base, ours and theirs as stages 1 to 3).
+copier_leaves_unmerged() {
+  printf '<<<<<<< before updating\nmine\n=======\ntheirs\n>>>>>>> after updating\n' >biome.json
+  local base mine theirs
+  base="$(printf '{}\n' | git hash-object -w --stdin)"
+  mine="$(printf 'mine\n' | git hash-object -w --stdin)"
+  theirs="$(printf 'theirs\n' | git hash-object -w --stdin)"
+  git update-index --force-remove biome.json
+  printf '100644 %s 1\tbiome.json\n100644 %s 2\tbiome.json\n100644 %s 3\tbiome.json\n' \
+    "$base" "$mine" "$theirs" | git update-index --index-info
+}
 # What copier did in CI on 2026-10-29: asked for a release, it recorded a moving tag instead.
 copier_records_canary() { sed -i 's/^_commit: .*/_commit: canary/' .copier-answers.yml; }
 
@@ -1361,6 +1373,16 @@ check 'a template that cannot be copied fails the sync before copier runs' \
      printf '_commit: v1.7.0\n_src_path: %s\n' "$TMP/no-such-template" >"$root/.copier-answers.yml" &&
      printf '%s|%s' "$(tsync_with copier_marks_run v1.14.1 "$root" && echo updated || echo failed)" \
        "$([ -e "$root/.copier-ran" ] && echo ran || echo 'not run')")"
+
+# Regression: the sync PR step switches branch and commits, and git refuses to switch while a
+# file sits unmerged. The first sync to reach the conflict path failed there (2026-12-01).
+check 'a conflicted update leaves a repo the sync PR step can branch and commit' \
+  'conflicts v1.7.0 -> v1.14.1: biome.json|committed' \
+  "$(root="$(tsync_fixture unmerged v1.7.0 'biome.json:{}')" &&
+     printf '%s|%s' "$(tsync_with copier_leaves_unmerged v1.14.1 "$root")" \
+       "$(git -C "$root" checkout -q -B chore/template-sync >/dev/null 2>&1 && git -C "$root" add -A &&
+          git -C "$root" -c user.name=t -c user.email=t@invalid commit -qm sync && echo committed ||
+          echo refused)")"
 
 check 'a gh: source expands to the URL copier fetches; a path is used as written' \
   'https://github.com/willzhu16/platform.git|https://github.com/o/r.git|/srv/template' \
