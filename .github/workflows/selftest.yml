@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: docker://koalaman/shellcheck@sha256:ee079ea1d1dda961f1f8be9f3e4c6e0c84afd76fe2b5fc15ea545388c9e50219 # v0.11.0
+      - uses: docker://koalaman/shellcheck@sha256:90faf39c49c4ddd483e45a8f37f7dd3177aeead82d29694f47e4e6750f4beae8 # v0.11.0
         with:
           args: >-
             --severity=warning scripts/new-project.sh scripts/setup-machine.sh
@@ -238,7 +238,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # copier renders from git refs, and the last release is a tag
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - name: Render the last release, then sync it to this commit
         env:
           TEMPLATE: ${{ matrix.template }}
@@ -304,7 +304,7 @@ jobs:
         if: matrix.template == 'cf-worker-app'
         with:
           package_json_file: synced/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: matrix.template == 'cf-worker-app'
         with:
           node-version: '26'
@@ -346,7 +346,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # copier renders from the git HEAD, not the working tree
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - name: Render the template (all features on)
         run: |
           cat > "$RUNNER_TEMP/answers.yml" <<'EOF'
@@ -363,7 +363,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: render-out/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '26'
       - name: Run the rendered project's gates
@@ -451,7 +451,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # copier renders from the git HEAD, not the working tree
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - name: Render the template (private, every feature off)
         run: |
           cat > "$RUNNER_TEMP/answers-minimal.yml" <<'EOF'
@@ -484,7 +484,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: render-min/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '26'
       - name: Run the rendered project's gates
@@ -506,7 +506,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # copier renders from the git HEAD, not the working tree
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           python-version: '3.13'
       - name: Render the template
