@@ -14,8 +14,9 @@ overrides:
   # minimatch below 11.0.1 carries GHSA-g3hv-75wg-m249 (glob DoS) and reaches a project through
   # @stryker-mutator/core 10.1.1, which asks for ~10.2.4; no 10.x release has the fix. Stryker
   # calls only Minimatch#match, #negate, #hasMagic and minimatch(), none of which 11.0 removed.
-  # Drop this once a Stryker release accepts minimatch 11.
-  minimatch: 11.0.9
+  # Drop this once a Stryker release accepts minimatch 11. 11.0.6 to 11.0.9 also carry
+  # GHSA-3924-r96c-gp9w (cache-key bypass), fixed in 11.0.10.
+  minimatch: 11.0.10
   # ws below 8.23.0 carries GHSA-37g9-w4hg-h9qr (memory exhaustion through unbounded pong
   # replies) and reaches a project through wrangler -> miniflare, which pins 8.21.0 exactly, so
   # no wrangler update lifts it. 8.23 is a minor release of the same major. Drop this once a
