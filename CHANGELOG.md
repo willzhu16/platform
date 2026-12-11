@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.6](https://github.com/willzhu16/platform/compare/v1.16.5...v1.16.6) (2026-12-11)
+
+
+### Bug Fixes
+
+* **templates:** override minimatch to 11.0.10 for an advisory ([#140](https://github.com/willzhu16/platform/issues/140)) ([a9ee65c](https://github.com/willzhu16/platform/commit/a9ee65ca9dfd3206c6b96ab02cb2b676b4d6217e))
+
 ## [1.16.5](https://github.com/willzhu16/platform/compare/v1.16.4...v1.16.5) (2026-12-02)
 
 
