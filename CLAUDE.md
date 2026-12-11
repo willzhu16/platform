@@ -18,7 +18,7 @@ service to run; the deploy target is GitHub itself.
     `ci / *` names so rulesets don't care about language.
   - `security.yml` — gitleaks + semgrep + osv, secretless, language-agnostic; fetches
     shared config from platform via `job.workflow_repository`/`job.workflow_sha` (contexts
-    actionlint 1.7.7 doesn't know — suppressed in `.github/actionlint.yml`, don't "fix").
+    actionlint 1.7.12 doesn't know — suppressed in `.github/actionlint.yml`, don't "fix").
   - `athena-sync.yml` — weekly drift sync: checks out `<owner>/athena@v1`, recompiles the
     caller's instruction files, opens/updates one `chore/athena-sync` PR on drift.
   - `template-sync.yml` — weekly `copier update` to the release `v1` points at (resolved by

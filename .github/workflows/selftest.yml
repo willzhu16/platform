@@ -36,7 +36,7 @@ jobs:
         # False-positive suppressions live in .github/actionlint.yml — the docker
         # action splits `args` on whitespace, so quoted -ignore patterns can't be
         # passed here.
-        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.7
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         with:
           args: -color
 
@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: docker://koalaman/shellcheck@sha256:ee079ea1d1dda961f1f8be9f3e4c6e0c84afd76fe2b5fc15ea545388c9e50219 # v0.11.0
+      - uses: docker://koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
         with:
           args: >-
             --severity=warning scripts/new-project.sh scripts/setup-machine.sh

@@ -394,6 +394,32 @@ print(','.join(failures))
 PY
 )"
 
+# Regression: Renovate tracks a docker:// image pinned by digest alone as `latest`. The shellcheck
+# pin labelled v0.11.0 followed development builds until one reported false SC2034 warnings
+# (platform #125), and the actionlint pin labelled 1.7.7 ran 1.7.12. A tag before the digest makes
+# the label true and has Renovate offer releases instead of builds.
+check 'every docker:// image is pinned by tag and digest, not by digest alone' \
+  '' \
+  "$(python3 - "$PLATFORM_ROOT" <<'PY' 2>/dev/null
+import pathlib, re, sys, yaml
+root = pathlib.Path(sys.argv[1])
+failures = []
+paths = list((root / '.github/workflows').glob('*.yml')) + list((root / 'templates').glob('*/.github/workflows/*'))
+for path in sorted(paths):
+    try:
+        document = yaml.safe_load(path.read_text()) or {}
+        for job in document.get('jobs', {}).values():
+            for step in job.get('steps', []):
+                ref = step.get('uses', '')
+                if ref.startswith('docker://') and not re.fullmatch(
+                        r'docker://[^:@\s]+:[^:@\s]+@sha256:[0-9a-f]{64}', ref):
+                    failures.append(path.name + ': ' + ref.split('@')[0])
+    except (OSError, ValueError, TypeError, AttributeError, yaml.YAMLError):
+        failures.append(path.name + ': invalid workflow')
+print(','.join(failures))
+PY
+)"
+
 check 'Vitest minimum is patched in the fixture and Worker template' \
   '' \
   "$(python3 - "$PLATFORM_ROOT" <<'PY' 2>/dev/null
