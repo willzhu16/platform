@@ -1,33 +1,52 @@
 # Definition of done
 
-A change is done when **all** of these hold. Not "mostly"; the last 10% is where the
-bugs live. Agents receive this via athena `00-universal.md`, which links here.
+Use this checklist before merging. The [testing standard](testing-standard.md)
+explains what each check measures and where human judgment is needed.
 
-- [ ] **All CI checks green** — `ci / lint`, `ci / typecheck`, `ci / test`, `ci / commits`,
-      and the `security /` checks (+ `codeql / analyze` on public repos). Not "the ones
-      near my change" — the whole matrix.
-- [ ] **The mutation gate holds** — `mutation / mutation` on repos that run it. Coverage
-      says a line ran; the mutation score says a test would have objected if the line were
-      wrong. A change that adds code and leaves the score falling is untested code with a
-      green tick next to it. Raise the floor when it rises; never lower it to go green.
-- [ ] **Acceptance criteria demonstrated** — each maps to a test or a documented manual
-      check. A criterion with neither is not met, it is hoped for. Where the repo runs the
-      acceptance gate, this is checked rather than asserted: criteria carry ids, tests claim
-      them by name, and a criterion nothing covers fails the build.
+- [ ] **All required checks pass.** Check `ci / lint`, `ci / typecheck`, `ci / test`,
+      `ci / commits`, the `security /` checks and `codeql / analyze` on public repos.
+- [ ] **The mutation gate holds** wherever `mutation / mutation` runs. Investigate
+      surviving mutations and raise the threshold when the score improves.
+      Never lower it to pass a build.
+- [ ] **Acceptance criteria are demonstrated.** Map each criterion to a passing test
+      or a documented manual check. Where the acceptance gate runs, each numbered
+      criterion needs a passing test that claims its ID.
 - [ ] **Behavior verified by running it** — the affected flow was exercised and observed,
       not inferred from a green test. "It compiles" is not verification.
 - [ ] **Docs updated in the same PR** — README, runbooks, or an ADR, as applicable. New
       config keys are documented where they are read.
 - [ ] **The diff is clean** — no debug logging, commented-out experiments, or stray TODOs
       introduced by the change.
-- [ ] **Scope matches the task** — everything asked for is done; nothing unasked-for
-      snuck in. Partial work reported as done is worse than a question asked early.
+- [ ] **Scope matches the task.** Check the diff against the approved scope and
+      report any gaps or deviations.
 
-See the [testing standard](testing-standard.md) for how criteria, the gates and the floors
-fit together, and for what these gates deliberately do not catch.
+## Additional checks for the opt-in conversation workflow
 
-## Why this exists
+Projects with `"workflow": "conversation-v1"` in `.athena/config.json` add the
+following checks for substantial work. For trivial edits, follow the shorter
+process in the testing standard.
 
-The gate matrix is the reviewer (D-04): with no second human to catch a rushed merge,
-"done" has to mean something enforceable. This list is that meaning. A human still does a
-final read before clicking merge — but the checklist is what makes the read short.
+- [ ] **Assignments match the owner's approved model mix.** Confirm the host and
+      model per role before dispatch. Model approval does not authorize a charge.
+- [ ] **Business expectations independently tested and reviewed** — approved scenarios
+      produced meaningful failing tests before implementation. A fresh reviewer compared
+      final tests with the recorded baseline and exercised the integrated result. Any
+      test changes preserve the expectation or reference an approved requirement revision.
+- [ ] **Full verification ran after integration** — record the project's full local
+      command and its result. Report local, browser, and CI results separately. Quick/focused
+      success is partial; missing, skipped, interrupted, timed-out, and not-run required
+      checks remain incomplete. Keep full logs on disk with compact summaries and bounded
+      excerpts. A UI also needs independent browser journeys and separate visual review.
+      A new visual direction needs the original designer's final sign-off.
+- [ ] **Evidence is current.** For new substantial revisions, run
+      `node .athena/delivery.mjs <slug>` after fresh review. Resolve stale files,
+      unaccepted test changes and missing evidence before reporting readiness.
+- [ ] **Requirement impact and lessons recorded** — each accepted revision has updated
+      tests, evaluations, docs, and the existing explainer, or a specific no-impact reason.
+      The explainer describes verified behavior and limits. Demonstrated corrections add
+      a concise preventive lesson to relevant source Markdown, never generated files;
+      propose it locally if the shared source is outside the authorized scope.
+- [ ] **Delivery report is honest** — name completed and incomplete/unverified work,
+      deviations and their approval references, full/partial results with failures/skips,
+      observed usage/cost or explicitly unknown, lessons, and the next action. Link the
+      evidence and explainer; missing independence or browser access is not a passing check.

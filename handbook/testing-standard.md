@@ -1,11 +1,8 @@
 # The testing standard
 
-Why this exists: **the gate matrix is the reviewer** (D-04). There is one person on this
-fleet and no second human to read a diff, so "reviewed" has to mean "a machine proved it",
-not "someone looked at it and felt fine". Everything below is written to make that true, and
-to be honest about where it stops being true.
-
-Agents receive the short form of this through athena's `00-universal.md`, which links here.
+Tests make a change repeatable and reviewable. Start with an example of the
+behavior the user expects, then use automated checks to catch regressions.
+Reviewers still need to decide whether the example captures the right rule.
 
 ## The order of work
 
@@ -16,9 +13,61 @@ Agents receive the short form of this through athena's `00-universal.md`, which 
 3. **Write the code until the test passes.**
 4. **Check the gates.** They are listed below and they all run on the pull request.
 
-## Criteria carry ids
+## Opt-in conversation workflow
 
-This is the one habit the whole thing rests on, and the only part a person has to remember.
+Projects with `"workflow": "conversation-v1"` in `.athena/config.json` add the
+following steps for substantial changes. Existing required checks still apply.
+Trivial edits need only a short plan and the relevant check. A bug fix always
+requires a regression test that fails before the fix.
+
+**Start with business examples.** BDD means agreeing on inputs, actions, and observable
+outcomes, including failures, before implementation. TDD means watching the relevant
+test fail for missing or wrong behavior, then implementing it. Use the existing runner;
+Given/When/Then syntax does not require a new framework. For substantial work, an
+independent tester derives expectations from the approved scenarios and public interfaces
+before seeing the proposed patch. Record the meaningful failing run and test paths/hashes
+before handoff. The reviewer compares the final tests with that baseline; test repairs
+must preserve the approved expectation. A missing import is not a behavioral red run.
+Baselines document review; shared file access is not a tamper-proof boundary.
+
+For new substantial work, follow the installed Artemis delivery reference. Use
+`node .athena/delivery.mjs <slug> baseline` before handoff. Capture the complete
+approved command with `verify --` and have a fresh reviewer record evidence hashes
+and each accepted test repair for that run. The final readiness check compares
+the declared inputs, reports and approval. It cannot certify their meaning or
+cover omitted inputs. Keep the project's existing CI gates.
+
+**Exercise the UI independently.** When a UI exists, author critical journey checks
+from approved scenarios before UI implementation, then exercise the actual browser
+result. Cover keyboard/focus, a narrow viewport, and applicable loading, empty, error,
+validation, navigation, and save/reload states. Compare with the approved design reference;
+record visual judgment separately from automated assertions. Keep useful failure
+screenshots/traces. For a new design the original designer also compares the live
+result to the approved mockup. Use private loopback ports for parallel checks and
+isolate reports. Screenshots alone do not prove behavior. A missing browser or
+independent reviewer leaves that check incomplete; changing one agent's role is not
+independence.
+
+**Review requirement impact.** For each accepted requirement revision, update affected
+tests, evaluations, docs, and the explainer, or record a specific no-impact reason.
+Keeping an `AC-N` id does not make old evidence prove a changed expectation. The
+acceptance gate links criteria IDs to passing test names; it does not prove that the
+assertions express the intended business rule or were written first.
+
+**Use one full local verification command.** Record it in `.athena/project.md`, reusing
+an existing entry point when it covers all required checks. Run the full local suite
+after integration, retaining applicable mutation, property, coverage, security, and
+deployment smoke checks. Focused or quick success is PARTIAL.
+
+Print a compact summary with run ID, mode, suite status/duration, final status, and
+artifact paths. Preserve full logs and runner reports on disk; inspect targeted searches
+and bounded excerpts, widening them when needed. Check completion and exit status
+independently of output length: a failure beyond the excerpt still fails. Missing,
+skipped, interrupted, timed-out, or not-run required checks never mean full green.
+Report local, browser, and GitHub CI evidence separately; local success proves no
+GitHub-only gate passed. Reduced output must not reduce coverage.
+
+## Criteria carry ids
 
 Write each acceptance criterion with a stable id:
 
@@ -58,7 +107,7 @@ covered is worse than no gate, because it reports confidence it never earned.
 
 | Gate | Answers |
 |---|---|
-| `lint` | Is it written the way this fleet writes code? |
+| `lint` | Does the code follow project conventions? |
 | `typecheck` | Do the types hold? |
 | `test` | Do the tests pass? |
 | coverage floor | Did the tests at least *run* the code? |
@@ -68,32 +117,22 @@ covered is worse than no gate, because it reports confidence it never earned.
 | `security` | Secrets, known-vulnerable dependencies, dangerous patterns. |
 | smoke | Does the **deployed** thing work, not just the code? |
 
-The two that are easy to confuse:
+**Coverage** measures execution. An assertion that never checks the result
+can still produce high coverage. Diff coverage focuses on changed lines and
+runs inside `ci / test`. Projects without a Cobertura report receive a skip
+notice for that check.
 
-**Coverage is the weak one.** It proves a line executed. A test that runs a line and
-asserts nothing scores the same as one that checks the answer.
+**Mutation testing** makes small changes to the code and counts how many
+cause a test to fail. For example, if changing `<` to `<=` leaves the suite
+green, check for a missing boundary case.
 
-**Whole-repo coverage hides new code.** Add three hundred untested lines to a large repo
-and the total barely moves — the number stays green while the thing you just wrote is
-untested. Diff coverage asks the sharper question: of the lines this pull request touched,
-how many are covered. It runs inside `ci / test`, so it needs no separate required check
-and cannot be skipped by a repo that never adds one to its ruleset. A project that emits no
-cobertura report skips it with a notice rather than failing.
-
-**Mutation testing is the strong one.** It rewrites the source many ways — flips a
-comparison, empties a string, deletes a branch — and reports how many of those edits broke
-a test. It is the difference between checking a smoke alarm's light is on and holding a
-match under it. It caught `doctor.ts`, the drift checker, sitting at 48% while every test
-was green: it could have been rewritten to report a missing permission profile as a pass.
-
-**Smoke is the one that does not trust any of the others.** Everything else runs against
-source. Smoke runs against the deployed URL, because security headers arriving at a real
-client depend on the wrangler config and the routing, which no unit test sees.
+**Smoke tests** exercise the deployed URL. They can catch issues such as
+missing security headers caused by routing or deployment configuration.
 
 ## Floors are measured, then ratcheted
 
-Every threshold in this fleet — coverage, mutation score — was obtained by running
-something and then set a few points under it.
+Measure coverage and mutation scores before setting the initial thresholds.
+Leave a small margin for ordinary variation.
 
 - **Raise a floor when the number rises.** That is the ratchet.
 - **Never lower one to turn a red build green.** Add the missing test instead.
@@ -104,12 +143,9 @@ something and then set a few points under it.
 
 ## When a branch genuinely cannot be tested
 
-Say so at the site, in a comment, and file it. Do not leave a silent hole, and do not force
-a contrived test that passes without proving anything.
-
-The Worker template's error path was an example: covering it looked impossible, the note
-said so, and on a second look it needed one injectable parameter. Writing the limitation
-down is what made it fixable later.
+Document the uncovered case and its impact in the review, and track it for
+follow-up. Check whether a smaller interface or an injectable dependency
+would let a test reach the branch without duplicating implementation details.
 
 ## What these gates do not catch
 
@@ -124,4 +160,4 @@ Being clear about this is what keeps the rest trustworthy.
 - **Architecture and taste.** No gate will tell you a design will be painful in six months.
 - **Whether the thing is worth building.**
 
-Everything on that list is a reason to spend review effort on the packet, not the diff.
+Review the acceptance criteria alongside the implementation and test changes.
