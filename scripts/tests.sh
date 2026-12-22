@@ -420,6 +420,25 @@ print(','.join(failures))
 PY
 )"
 
+# Regression: an Action labelled with only its major (`# v7`) reaches Renovate as a digest with no
+# release date, and the three-day wait in renovate/default.json never ends for an update that has
+# none. One such pin held the whole weekly batch: platform #121 for 11 days, #125 for three weeks.
+# A full version gives Renovate a dated release to wait on.
+check 'every Action pinned by commit names its full version' \
+  '' \
+  "$(python3 - "$PLATFORM_ROOT" <<'PY' 2>/dev/null
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+failures = []
+paths = list((root / '.github/workflows').glob('*.yml')) + list((root / 'templates').glob('*/.github/workflows/*'))
+for path in sorted(paths):
+    for action, label in re.findall(r'uses:\s*([^\s@]+)@[0-9a-f]{40}[^\S\n]*(.*)', path.read_text()):
+        if not re.match(r'# v\d+\.\d+\.\d+$', label.strip()):
+            failures.append(path.name + ': ' + action + ' ' + label.strip())
+print(','.join(failures))
+PY
+)"
+
 check 'Vitest minimum is patched in the fixture and Worker template' \
   '' \
   "$(python3 - "$PLATFORM_ROOT" <<'PY' 2>/dev/null
