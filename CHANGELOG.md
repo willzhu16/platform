@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.7](https://github.com/willzhu16/platform/compare/v1.16.6...v1.16.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* **templates:** pin Actions by full version and move to fast-check 5 ([#146](https://github.com/willzhu16/platform/issues/146)) ([f984433](https://github.com/willzhu16/platform/commit/f9844339fec3d7c1eace417605b7cb2c6f406630))
+
 ## [1.16.6](https://github.com/willzhu16/platform/compare/v1.16.5...v1.16.6) (2026-12-11)
 
 
