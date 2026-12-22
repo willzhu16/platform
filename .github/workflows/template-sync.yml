@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.AUTOMATION_TOKEN || github.token }}
       - name: Resolve platform repo ref
@@ -46,7 +46,7 @@ jobs:
           echo "repository=${{ job.workflow_repository }}" >> "$GITHUB_OUTPUT"
           echo "ref=${{ job.workflow_sha }}" >> "$GITHUB_OUTPUT"
       - name: Fetch the sync script from platform
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.platform.outputs.repository }}
           ref: ${{ steps.platform.outputs.ref }}
@@ -80,7 +80,7 @@ jobs:
         if: hashFiles('package.json') != ''
         with:
           package_json_file: package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: hashFiles('package.json') != ''
         with:
           node-version: '26'

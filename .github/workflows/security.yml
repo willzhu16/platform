@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout (full history for diff-scope and push scans)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Resolve platform repo ref
@@ -55,7 +55,7 @@ jobs:
           echo "repository=${{ job.workflow_repository }}" >> "$GITHUB_OUTPUT"
           echo "ref=${{ job.workflow_sha }}" >> "$GITHUB_OUTPUT"
       - name: Fetch shared gitleaks config and the secrets gate from platform
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.platform.outputs.repository }}
           ref: ${{ steps.platform.outputs.ref }}
@@ -132,7 +132,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout code to scan
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve platform repo ref
         id: platform
         # A reusable workflow's `github.*` context is the CALLER's, so read the `job`
@@ -142,14 +142,14 @@ jobs:
           echo "repository=${{ job.workflow_repository }}" >> "$GITHUB_OUTPUT"
           echo "ref=${{ job.workflow_sha }}" >> "$GITHUB_OUTPUT"
       - name: Fetch shared semgrep rules from platform
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.platform.outputs.repository }}
           ref: ${{ steps.platform.outputs.ref }}
           sparse-checkout: security/semgrep
           sparse-checkout-cone-mode: false
           path: .artemis-platform
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           # Not 3.15: semgrep-core crashes there ("failed to create domain backup thread").
           # renovate/default.json holds this below 3.14; selftest's real scan is the test.
@@ -175,7 +175,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve platform repo ref
         id: platform
         # A reusable workflow's `github.*` context is the CALLER's, so read the `job`
@@ -185,7 +185,7 @@ jobs:
           echo "repository=${{ job.workflow_repository }}" >> "$GITHUB_OUTPUT"
           echo "ref=${{ job.workflow_sha }}" >> "$GITHUB_OUTPUT"
       - name: Fetch the coverage check from platform
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.platform.outputs.repository }}
           ref: ${{ steps.platform.outputs.ref }}
