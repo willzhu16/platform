@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { createLogger, formatLine, type LogFields, type LogLevel } from '../src/lib/log.js';
 import { buildSecurityTxt } from '../src/lib/security-txt.js';
